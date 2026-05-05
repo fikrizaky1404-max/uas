@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Proteksi Arus Lebih — Panel Distribusi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="win">
+    <div class="titlebar">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="titlebar-title">Simulasi Proteksi Arus Lebih — Panel Distribusi</span>
+    </div>
+    <div class="main-layout">
+      <div class="sidebar">
+        <div class="nav-item active" onclick="showTab('tambah', this)"><span class="nav-icon">+</span>Tambah Sirkuit</div>
+        <div class="nav-item" onclick="showTab('panel', this)"><span class="nav-icon">≡</span>Status Panel</div>
+        <div class="nav-item" onclick="showTab('gangguan', this)"><span class="nav-icon">!</span>Simulasi Gangguan</div>
+        <div class="nav-item" onclick="showTab('rekomendasi', this)"><span class="nav-icon">?</span>Cek Rekomendasi</div>
+      </div>
+      <div class="content">
+
+        <!-- TAB: TAMBAH SIRKUIT -->
+        <div class="section active" id="tab-tambah">
+          <div class="page-title">Tambah Sirkuit Baru</div>
+          <div class="card">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Pilih Alat (Template)</label>
+                <select id="tmpl" onchange="isiTemplate()">
+                  <option value="">— Pilih atau custom —</option>
+                  <option value="Lampu LED|50">Lampu LED (50W)</option>
+                  <option value="AC 1 PK|900">AC 1 PK (900W)</option>
+                  <option value="Kulkas|150">Kulkas (150W)</option>
+                  <option value="Pompa Air|370">Pompa Air (370W)</option>
+                  <option value="Mesin Cuci|500">Mesin Cuci (500W)</option>
+                  <option value="TV|100">TV LED (100W)</option>
+                  <option value="Rice Cooker|400">Rice Cooker (400W)</option>
+                  <option value="Setrika|350">Setrika (350W)</option>
+                  <option value="Komputer|300">Komputer PC (300W)</option>
+                  <option value="Water Heater|1500">Water Heater (1500W)</option>
+                  <option value="custom|0">Custom...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Nama Sirkuit</label>
+                <input type="text" id="inp-nama" placeholder="Nama sirkuit" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Daya Beban (W)</label>
+                <input type="number" id="inp-daya" placeholder="Watt" min="1" oninput="hitungRek()" />
+              </div>
+              <div class="form-group">
+                <label>Tegangan (V)</label>
+                <input type="number" id="inp-tegangan" value="220" min="1" oninput="hitungRek()" />
+              </div>
+            </div>
+            <div id="rek-box" class="rec-box" style="display:none"></div>
+            <hr class="divider" />
+            <div class="form-hint">Proteksi — gunakan rekomendasi atau isi sendiri:</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Jenis Proteksi</label>
+                <select id="inp-tipe">
+                  <option value="MCB">MCB (rumah tangga)</option>
+                  <option value="MCCB">MCCB (industri)</option>
+                  <option value="FUSE">Fuse (sekring)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Rating Arus (A)</label>
+                <input type="number" id="inp-rating" placeholder="Ampere" min="1" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="pakaiRek()">Pakai Rekomendasi</button>
+              <button class="btn" onclick="tambahSirkuit()">Tambah ke Panel</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: STATUS PANEL -->
+        <div class="section" id="tab-panel">
+          <div class="page-title">Status Panel Distribusi</div>
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-val" id="st-jml">0</div><div class="stat-lbl">Sirkuit</div></div>
+            <div class="stat"><div class="stat-val" id="st-beban">0W</div><div class="stat-lbl">Total Beban</div></div>
+            <div class="stat"><div class="stat-val" id="st-arus">0.00A</div><div class="stat-lbl">Total Arus</div></div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Nama Sirkuit</th><th>Beban</th><th>Arus</th><th>Proteksi</th><th>Rating</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="tbl-panel">
+                  <tr><td colspan="8" class="empty">Belum ada sirkuit.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div id="rek-panel"></div>
+        </div>
+
+        <!-- TAB: SIMULASI GANGGUAN -->
+        <div class="section" id="tab-gangguan">
+          <div class="page-title">Simulasi Gangguan</div>
+          <div class="card">
+            <div class="form-group" style="margin-bottom:14px">
+              <label>Pilih Sirkuit</label>
+              <select id="sel-sirkuit"></select>
+            </div>
+            <div class="form-hint">Jenis gangguan:</div>
+            <div class="gangguan-actions">
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="number" id="inp-tambah" placeholder="Tambah daya (W)" class="inp-short" />
+                <button class="btn" onclick="tambahBeban()">+ Tambah Beban</button>
+              </div>
+              <button class="btn btn-danger" onclick="hubungSingkat()">Simulasi Hubung Singkat (Korsleting)</button>
+              <button class="btn" onclick="resetSirkuit()">Reset ke Normal</button>
+            </div>
+          </div>
+          <div id="log-gangguan"></div>
+        </div>
+
+        <!-- TAB: REKOMENDASI -->
+        <div class="section" id="tab-rekomendasi">
+          <div class="page-title">Cek Rekomendasi Proteksi</div>
+          <div class="card">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Daya Alat (W)</label>
+                <input type="number" id="rek-daya" placeholder="Watt" min="1" oninput="hitungRekSaja()" />
+              </div>
+              <div class="form-group">
+                <label>Tegangan (V)</label>
+                <input type="number" id="rek-teg" value="220" min="1" oninput="hitungRekSaja()" />
+              </div>
+            </div>
+            <div id="rek-hasil"></div>
+          </div>
+          <div class="card">
+            <div class="ref-title">Tabel Referensi Pemilihan MCB / MCCB</div>
+            <table>
+              <thead>
+                <tr><th>Arus</th><th>Proteksi</th><th>Contoh Alat</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>0 – 4A</td><td><span class="badge b-ok">MCB 6A</span></td><td>Lampu, charger, TV</td></tr>
+                <tr><td>4 – 8A</td><td><span class="badge b-ok">MCB 10A</span></td><td>AC ½PK, kipas, PC</td></tr>
+                <tr><td>8 – 13A</td><td><span class="badge b-ok">MCB 16A</span></td><td>AC 1PK, water heater kecil</td></tr>
+                <tr><td>13 – 20A</td><td><span class="badge b-ok">MCB 25A</span></td><td>AC 2PK, oven listrik</td></tr>
+                <tr><td>20 – 25A</td><td><span class="badge b-info">MCCB 32A</span></td><td>Panel cabang gedung</td></tr>
+                <tr><td>25 – 40A</td><td><span class="badge b-info">MCCB 50A</span></td><td>Panel utama gedung</td></tr>
+                <tr><td>&gt; 40A</td><td><span class="badge b-info">MCCB 63A</span></td><td>Industri ringan</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
